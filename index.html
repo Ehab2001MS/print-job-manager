@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b1728">
+  <meta name="description" content="محاكاة تفاعلية لواجب Print Job Manager باستخدام Queue وStack وSingly Linked List في Java." />
+  <title>Print Job Manager | مختبر Stack & Queue</title>
+  <link rel="stylesheet" href="./styles.css">
+  <link rel="stylesheet" href="./teaching-mode.css">
+</head>
+<body>
+  <main id="top" class="page-shell">
+    <section class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow"><span></span> PRACTICAL ASSIGNMENT · STACK & QUEUE</p>
+        <h1>إدارة مهام الطباعة</h1>
+        <p class="hero-subtitle" dir="ltr">Print Job Manager</p>
+        <p class="hero-lead">أدخل اسم الملف، الرقم الجامعي، وعدد الأوراق. سيظهر الملف في Queue، وعند طباعته ينتقل السجل نفسه إلى Stack.</p>
+        <div class="hero-facts"><span><b>QUEUE</b> FIFO · الأقدم أولًا</span><span><b>STACK</b> LIFO · الأحدث أولًا</span><span><b>LINKED LIST</b> دون Collections</span></div>
+      </div>
+      <div class="hero-visual" aria-hidden="true">
+        <div class="paper-card paper-back"><span></span><span></span><span></span></div>
+        <div class="printer"><div class="printer-top"><i></i><i></i><i></i></div><div class="printer-paper"><b>PRINT JOB</b><small>READY TO PROCESS</small><span></span><span></span></div><div class="printer-tray"></div></div>
+        <div class="mini-queue"><small>QUEUE</small><b>A</b><em>→</em><b>B</b><em>→</em><b>C</b></div>
+        <div class="mini-stack"><small>STACK</small><b>C</b><b>B</b><b>A</b></div>
+      </div>
+    </section>
+
+    <section class="simulator-grid">
+      <aside class="panel controls-panel">
+        <div class="panel-title"><span class="panel-number">01</span><div><h3>بيانات ملف الطباعة</h3><small>FILE NAME · STUDENT ID · PAGES</small></div></div>
+        <p class="panel-intro">أدخل اسم الملف، الرقم الجامعي، وعدد الأوراق. أضف كل ملف على حدة.</p>
+        <form id="job-form" novalidate>
+          <label for="document-name">اسم الملف</label>
+          <input id="document-name" type="text" value="Report.pdf" maxlength="40" autocomplete="off" placeholder="مثال: Report.pdf">
+          <div class="form-row">
+            <div><label for="student-id">الرقم الجامعي (آخر 4 أرقام)</label><input id="student-id" type="text" value="1234" maxlength="4" inputmode="numeric" autocomplete="off" aria-describedby="id-note"></div>
+            <div><label for="page-count">عدد الأوراق للطباعة</label><input id="page-count" type="number" min="1" max="999" value="3" inputmode="numeric"></div>
+          </div>
+          <p id="id-note" class="privacy-note">حسب تعليمات الواجب، أدخل آخر أربعة أرقام فقط. لا تكتب الرقم الجامعي كاملًا.</p>
+          <button class="button primary-button" type="submit">أضف الملف إلى Queue <span>＋</span></button>
+        </form>
+
+        <div class="divider-label"><span>عمليات البنية</span><small>STACK / QUEUE ACTIONS</small></div>
+        <div class="operation-buttons">
+          <button type="button" class="button operation-button" data-action="process"><span class="op-icon print-icon">▣</span><span><b>اطبع الملف التالي</b><small>dequeue → push</small></span></button>
+          <button type="button" class="button operation-button" data-action="peek"><span class="op-icon peek-icon">◉</span><span><b>اعرض آخر ملف مطبوع</b><small>peek · دون حذف</small></span></button>
+          <button type="button" class="button operation-button" data-action="pop"><span class="op-icon pop-icon">↧</span><span><b>أزل آخر ملف مطبوع</b><small>pop · إزالة من Top</small></span></button>
+        </div>
+        <div id="action-feedback" class="action-feedback" role="status" aria-live="polite">ابدأ بإضافة طلب أو اختر حالة اختبار جاهزة.</div>
+
+        <div class="divider-label test-divider"><span>جرّب حالات الواجب</span><small>REQUIRED TESTS</small></div>
+        <div class="scenario-buttons">
+          <button type="button" class="scenario-button" data-scenario="empty"><span>01</span> البنى الفارغة</button>
+          <button type="button" class="scenario-button" data-scenario="single"><span>02</span> ملف واحد</button>
+          <button type="button" class="scenario-button" data-scenario="multiple"><span>03</span> عدة ملفات</button>
+          <button type="button" class="scenario-button" data-scenario="reuse"><span>04</span> إضافة بعد التفريغ</button>
+        </div>
+        <button id="reset-button" class="reset-button" type="button">إعادة ضبط المحاكاة</button>
+      </aside>
+
+      <div class="panel simulation-panel">
+        <div class="panel-title sim-title"><span class="panel-number">02</span><div><h3>حالة البنى الآن</h3><small>LINKED NODES · POINTERS</small></div><span class="step-counter" id="step-counter">الخطوة 1 من 1</span></div>
+
+        <div class="flow-stage-wrap">
+          <div class="flow-stage-heading"><span>مسار الملف الحالي</span><small>DEQUEUE → PRINT → PUSH</small></div>
+          <div id="flow-stage" class="flow-stage" data-phase="idle" dir="ltr" aria-label="مسار انتقال الملف من Queue إلى Stack">
+            <div id="flow-queue" class="flow-node queue-flow-node"><span class="flow-index">01 · WAITING</span><b>QUEUE</b><small>Front → Rear</small></div>
+            <div class="flow-link" data-flow-link="queue"><span>dequeue</span><i>→</i></div>
+            <div id="flow-printer" class="flow-node printer-flow-node"><span class="flow-index">02 · PRINTING</span><b><span aria-hidden="true">▣</span> PRINTER</b><small>الملف الأقدم أولًا</small></div>
+            <div class="flow-link" data-flow-link="stack"><span>push</span><i>→</i></div>
+            <div id="flow-stack" class="flow-node stack-flow-node"><span class="flow-index">03 · COMPLETED</span><b>STACK</b><small>Top · LIFO</small></div>
+          </div>
+        </div>
+
+        <div class="structure-grid">
+          <section class="structure-card queue-card" aria-labelledby="queue-title">
+            <div class="structure-header"><div class="structure-name"><span class="structure-icon queue-icon">Q</span><div><h4 id="queue-title">ملفات تنتظر الطباعة <span dir="ltr">Queue</span></h4><small>FIFO · FIRST IN, FIRST OUT</small></div></div><span id="queue-count" class="count-badge">0</span></div>
+            <div class="pointer-row" dir="ltr"><span id="front-pointer">FRONT = null</span><span id="rear-pointer">REAR = null</span></div>
+            <div id="queue-view" class="queue-view" dir="ltr" aria-live="polite"><p class="structure-empty">لا توجد طلبات انتظار</p></div>
+            <p class="structure-footnote">الإضافة عند <b>Rear</b> · الإزالة من <b>Front</b></p>
+          </section>
+          <section class="structure-card stack-card" aria-labelledby="stack-title">
+            <div class="structure-header"><div class="structure-name"><span class="structure-icon stack-icon">S</span><div><h4 id="stack-title">ملفات تمت طباعتها <span dir="ltr">Stack</span></h4><small>LIFO · LAST IN, FIRST OUT</small></div></div><span id="stack-count" class="count-badge">0</span></div>
+            <div id="top-pointer" class="top-pointer" dir="ltr">TOP = null</div>
+            <div id="stack-view" class="stack-view" aria-live="polite"><p class="structure-empty">لا توجد مهام مكتملة</p></div>
+            <p class="structure-footnote">الإضافة والإزالة من <b>Top</b></p>
+          </section>
+        </div>
+
+        <div class="trace-card">
+          <div class="trace-heading"><div><span class="trace-dot"></span><span class="trace-label">شرح الخطوة</span><small id="step-operation">حالة البداية</small></div><span id="highlight-job" class="job-focus" dir="ltr">—</span></div>
+          <p id="step-reason" class="trace-reason">ابدأ بطابور ومكدس فارغين. كل عقدة تحمل بيانات مهمة ورابطًا إلى العقدة التالية.</p>
+          <div class="trace-legend"><span><i class="legend-front"></i> بداية Queue: Front</span><span><i class="legend-rear"></i> نهاية Queue: Rear</span><span><i class="legend-top"></i> قمة Stack: Top</span></div>
+        </div>
+
+        <div class="history-controls">
+          <button id="play-steps" class="history-play-button" type="button" aria-pressed="false">شغّل الخطوات <span aria-hidden="true">▶</span></button>
+          <button id="previous-step" class="history-button" type="button" disabled>السابق</button>
+          <input id="history-range" type="range" min="0" max="0" value="0" aria-label="التنقل بين خطوات المحاكاة">
+          <button id="next-step" class="history-button" type="button" disabled>التالي</button>
+        </div>
+        <div id="history-steps" class="history-steps" aria-label="سجل خطوات المحاكاة"></div>
+      </div>
+    </section>
+
+    <section class="code-section main-code-section" aria-labelledby="main-code-title">
+      <div class="code-intro">
+        <p class="section-kicker">اختبار عدة ملفات</p>
+        <h2 id="main-code-title">كود Main للتجربة</h2>
+        <p>يضيف المثال ثلاثة ملفات إلى <span dir="ltr">Queue</span>، ثم يطبعها بترتيب الوصول، ويدفعها إلى <span dir="ltr">Stack</span> لعرض ترتيب السحب العكسي.</p>
+        <div class="code-note"><span>↔</span><p>الطباعة: Report ثم Slides ثم Notes (FIFO). السحب من Stack: Notes ثم Slides ثم Report (LIFO).</p></div>
+        <p class="main-code-prerequisite">يتطلب الكلاسات <code>PrintJob</code> و<code>JobQueue</code> و<code>JobStack</code> في المشروع نفسه.</p>
+      </div>
+      <div class="code-card">
+        <div class="code-toolbar">
+          <div class="code-file"><span class="java-icon">J</span><div><strong>Main.java</strong><small>JAVA · MULTI-FILE TEST</small></div></div>
+          <button id="copy-main" class="copy-button" type="button">نسخ كود Main <span>▣</span></button>
+        </div>
+        <pre class="code-pre" dir="ltr"><code id="main-code">public class Main {
+    public static void main(String[] args) {
+        JobQueue waitingQueue = new JobQueue();
+        JobStack printedStack = new JobStack();
+
+        waitingQueue.enqueue(new PrintJob("1234-01", "Report.pdf", 3));
+        waitingQueue.enqueue(new PrintJob("1234-02", "Slides.pptx", 8));
+        waitingQueue.enqueue(new PrintJob("1234-03", "Notes.docx", 2));
+
+        System.out.println("Printing in FIFO order:");
+        while (!waitingQueue.empty()) {
+            PrintJob job = waitingQueue.dequeue();
+            System.out.println(job.document + " (" + job.pages + " sheets)");
+            printedStack.push(job);
+        }
+
+        System.out.println("\nRemoving from Stack in LIFO order:");
+        while (!printedStack.empty()) {
+            PrintJob job = printedStack.pop();
+            System.out.println(job.document);
+        }
+    }
+}</code></pre>
+        <div id="main-copy-status" class="copy-status" role="status" aria-live="polite"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <script src="./app.js"></script>
+</body>
+</html>
